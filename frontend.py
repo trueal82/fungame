@@ -12,37 +12,37 @@ FRONTEND_PORT = int(os.getenv("FRONTEND_PORT", 3000))
 
 # ----- JavaScript Snippets -----
 def get_voice_recording_js():
-    return '''
+    return f'''
     console.log('[JS] Requesting microphone access...');
     window.recorderChunks = [];
-    navigator.mediaDevices.getUserMedia({ audio: true })
-      .then(stream => {
+    navigator.mediaDevices.getUserMedia({{ audio: true }})
+      .then(stream => {{
         console.log('[JS] Microphone access granted. Starting recorder.');
         window.mediaRecorder = new MediaRecorder(stream);
-        mediaRecorder.ondataavailable = e => {
+        mediaRecorder.ondataavailable = e => {{
           recorderChunks.push(e.data);
-        };
-        mediaRecorder.onstop = () => {
-          const blob = new Blob(recorderChunks, { type: 'audio/wav' });
+        }};
+        mediaRecorder.onstop = () => {{
+          const blob = new Blob(recorderChunks, {{ type: 'audio/wav' }});
           const formData = new FormData();
           formData.append('file', blob, 'voice.wav');
-          fetch('/_nicegui/upload_voice', {
+          fetch('{BACKEND_URL}/_nicegui/upload_voice', {{
             method: 'POST',
             body: formData
-          }).then(response => {
-            if (!response.ok) {
+          }}).then(response => {{
+            if (!response.ok) {{
               alert('Upload failed: ' + response.status);
-            } else {
+            }} else {{
               alert('Upload success');
-            }
-          }).catch(error => {
+            }}
+          }}).catch(error => {{
             alert('Upload error: ' + error.message);
-          });
-        };
+          }});
+        }};
         mediaRecorder.start();
-      }).catch(error => {
+      }}).catch(error => {{
         alert('Microphone access denied: ' + error.message);
-      });
+      }});
     '''
 
 # ----- NiceGUI Frontend -----

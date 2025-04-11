@@ -1,16 +1,22 @@
 from fastapi import FastAPI, Request, UploadFile
 from fastapi.responses import StreamingResponse
+from fastapi.middleware.cors import CORSMiddleware
 from enum import Enum
 import uuid
 import io
 from dotenv import load_dotenv
 import os
 import logging
+from datetime import datetime
 
 # ----- Load Environment Variables -----
 load_dotenv(dotenv_path="backend.env")
 HOST = os.getenv("HOST", "0.0.0.0")
 PORT = int(os.getenv("PORT", "9999"))
+
+# Directory to store uploaded audio files
+UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploaded_audio")
+os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # ----- Logging Setup -----
 logging.basicConfig(level=logging.DEBUG, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -18,6 +24,15 @@ logger = logging.getLogger(__name__)
 
 # ----- FastAPI Setup -----
 fastapi_app = FastAPI(title="NiceGUI Event API", version="1.0.0")
+
+# ----- CORS Setup -----
+fastapi_app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[os.getenv("FRONTEND_URL", "http://localhost:3000")],  # Allow frontend URL
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
 
 # ----- Event Types -----
 class EventType(str, Enum):
@@ -67,14 +82,23 @@ async def event_endpoint(request: Request):
     return StreamingResponse(audio_stream, media_type="audio/wav")
 
 # ----- Upload Endpoint for Voice Recording -----
-voice_file_storage = {"content": b""}
-
 @fastapi_app.post("/_nicegui/upload_voice")
 async def upload_voice(file: UploadFile):
     logger.info("Received voice upload request")
-    voice_file_storage["content"] = await file.read() or b""
-    logger.debug(f"Stored voice file content of size: {len(voice_file_storage['content'])} bytes")
-    return {"status": "uploaded"}
+    voice_content = await file.read() or b""
+    logger.debug(f"Received voice file content of size: {len(voice_content)} bytes")
+
+    # Generate a unique filename with timestamp
+    timestamp = datetime.now().strftime("%Y%m%d_%H%M%S")
+    filename = f"voice_{timestamp}.wav"
+    file_path = os.path.join(UPLOAD_DIR, filename)
+
+    # Write the audio content to disk
+    with open(file_path, "wb") as audio_file:
+        audio_file.write(voice_content)
+    logger.info(f"Saved voice file to: {file_path}")
+
+    return {"status": "uploaded", "file_path": file_path}
 
 if __name__ == "__main__":
     logger.info(f"Starting backend server on {HOST}:{PORT}")
