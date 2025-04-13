@@ -26,7 +26,7 @@ def get_voice_recording_js():
           const blob = new Blob(recorderChunks, {{ type: 'audio/wav' }});
           const formData = new FormData();
           formData.append('file', blob, 'voice.wav');
-          fetch('{BACKEND_URL}/_nicegui/upload_voice', {{
+          fetch('{BACKEND_URL}/upload_voice', {{
             method: 'POST',
             body: formData
           }}).then(response => {{
@@ -51,12 +51,56 @@ debug_toggle = ui.toggle({True: 'Debug ON', False: 'Debug OFF'}, value=True)
 
 with ui.row():
     with ui.column():
-        actor_input = ui.input("Actor", value="Racer")  # Input for actor with default value
+        actor_dropdown = ui.select(["Loading..."], label="Actor")  # Dropdown for actors
+        refresh_button = ui.button("Refresh Actors")  # Button to refresh actors
         context_input = ui.input("Context", value="default")  # Input for context with default value
         user_input_text = ui.input("Text input (for testing voice)")
         submit_button = ui.button("Submit Event")
         record_button = ui.button("Start Voice Recording")
         is_recording = {'active': False}
+
+        # UI element to display the actor's image
+        actor_image = ui.image("").style("max-width: 200px; max-height: 200px;")  # Placeholder for actor image
+
+        # Fetch actors from the backend
+        async def fetch_actors():
+            async with httpx.AsyncClient() as client:
+                try:
+                    response = await client.get(f"{BACKEND_URL}/actor")
+                    if response.status_code == 200:
+                        actors = response.json().get("actors", [])
+                        actor_dropdown.options = [actor["name"] for actor in actors]
+                        actor_dropdown.value = actor_dropdown.options[0] if actor_dropdown.options else "Unknown"
+                        actor_dropdown.update()
+
+                        # Set the initial actor image
+                        selected_actor = next((actor for actor in actors if actor["name"] == actor_dropdown.value), None)
+                        if selected_actor:
+                            actor_image.src = selected_actor["image_url"]
+                            actor_image.update()
+
+                        # Store actor details for later use
+                        actor_dropdown.actor_details = {actor["name"]: actor for actor in actors}
+                        print(f"[DEBUG] Fetched actors: {actors}")
+                    else:
+                        print(f"[ERROR] Failed to fetch actors: {response.status_code}")
+                except Exception as e:
+                    print(f"[ERROR] Exception while fetching actors: {e}")
+
+        # Update actor image when the dropdown value changes
+        def update_actor_image():
+            selected_actor = actor_dropdown.actor_details.get(actor_dropdown.value)
+            if selected_actor:
+                actor_image.src = selected_actor["image_url"]
+                actor_image.update()
+
+        actor_dropdown.on("change", update_actor_image)
+
+        # Attach the fetch_actors function to the refresh button
+        refresh_button.on("click", lambda: ui.run_async(fetch_actors()))
+
+        # Fetch actors on load using a timer
+        ui.timer(0.1, fetch_actors, once=True)  # Run fetch_actors shortly after startup
 
         def toggle_recording():
             if not is_recording['active']:
@@ -77,8 +121,8 @@ with ui.row():
                 if debug_toggle.value:  # Check if debug is enabled
                     ui.run_javascript(f"console.log('[DEBUG] Game event triggered: {action_name}');")  # Browser console
                     print(f"[DEBUG] Game event triggered: {action_name}")  # Python console
-                    print(f"[DEBUG] Sending data: {{'action': '{action_name}', 'actor': '{actor_input.value}', 'context': '{context_input.value}'}}")
-                data = {"action": action_name, "actor": actor_input.value, "context": context_input.value}
+                    print(f"[DEBUG] Sending data: {{'action': '{action_name}', 'actor': '{actor_dropdown.value}', 'context': '{context_input.value}'}}")
+                data = {"action": action_name, "actor": actor_dropdown.value, "context": context_input.value}
                 async with httpx.AsyncClient() as client:
                     r = await client.post(f"{BACKEND_URL}/event", json={"type": "gameEvent", "data": data})
                     if debug_toggle.value:  # Log response details if debug is enabled
@@ -102,12 +146,12 @@ async def send_event():
     if debug_toggle.value:  # Check if debug is enabled
         ui.run_javascript(f"console.log('[DEBUG] User input event triggered: {user_input_text.value}');")  # Browser console
         print(f"[DEBUG] User input event triggered: {user_input_text.value}")  # Python console
-        print(f"[DEBUG] Sending data: {{'text': '{user_input_text.value}', 'actor': '{actor_input.value}', 'context': '{context_input.value}'}}")
+        print(f"[DEBUG] Sending data: {{'text': '{user_input_text.value}', 'actor': '{actor_dropdown.value}', 'context': '{context_input.value}'}}")
     data = {
         "text": user_input_text.value,
-        "actor": actor_input.value,
+        "actor": actor_dropdown.value,
         "context": context_input.value,
-        "action":"userInput"
+        "action": "userInput"
     }
     async with httpx.AsyncClient() as client:
         r = await client.post(f"{BACKEND_URL}/event", json={"type": "userInput", "data": data})
