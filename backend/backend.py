@@ -1,6 +1,7 @@
 from fastapi import FastAPI, Request, UploadFile
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles
 from enum import Enum
 import uuid
 import io
@@ -8,8 +9,8 @@ from dotenv import load_dotenv
 import os
 import logging
 from datetime import datetime
-import backend.llm_connector as llm  # Import the LLM connector module
-import backend.actors as actors  # Import the actors module
+import adapters.llm_connector as llm  # Import the LLM connector module
+import adapters.actors as actors  # Import the actors module in this style, so we can replace it later on
 
 # ----- Load Environment Variables -----
 load_dotenv(dotenv_path="backend.env")
@@ -35,6 +36,13 @@ fastapi_app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+# ----- Static Files Setup -----
+RES_DIR = os.path.join(os.getcwd(), "res")
+if not os.path.exists(RES_DIR):
+    os.makedirs(RES_DIR)
+
+fastapi_app.mount("/res", StaticFiles(directory=RES_DIR), name="res")
 
 # ----- Event Types -----
 class EventType(str, Enum):
