@@ -3,6 +3,7 @@ import httpx
 from tempfile import NamedTemporaryFile
 from dotenv import load_dotenv
 import os
+import asyncio  # Import asyncio for running async tasks
 
 # ----- Load Environment Variables -----
 load_dotenv(dotenv_path="frontend.env")
@@ -97,10 +98,10 @@ with ui.row():
         actor_dropdown.on("change", update_actor_image)
 
         # Attach the fetch_actors function to the refresh button
-        refresh_button.on("click", lambda: ui.run_async(fetch_actors()))
+        refresh_button.on("click", lambda: asyncio.create_task(fetch_actors()))  # Use asyncio.create_task
 
         # Fetch actors on load using a timer
-        ui.timer(0.1, fetch_actors, once=True)  # Run fetch_actors shortly after startup
+        ui.timer(0.1, lambda: asyncio.create_task(fetch_actors()), once=True)  # Use asyncio.create_task
 
         def toggle_recording():
             if not is_recording['active']:
