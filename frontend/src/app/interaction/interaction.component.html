@@ -1,0 +1,25 @@
+<mat-card class="interaction-column">
+  <mat-card-header>
+    <mat-card-title>Interaction</mat-card-title>
+  </mat-card-header>
+  <mat-card-content class="interaction-content">
+    <button mat-raised-button (click)="refreshActors()">Refresh Actors</button>
+    <mat-form-field appearance="fill">
+      <mat-label>Select Actor</mat-label>
+      <select matNativeControl [(ngModel)]="selectedActor" (ngModelChange)="onActorChange($event)">
+        <option *ngFor="let actor of actors" [value]="actor.name">{{actor.name}}</option>
+      </select>
+    </mat-form-field>
+    <img [src]="selectedActorImageUrl" alt="Actor Image" class="actor-image">
+    <mat-form-field appearance="fill">
+      <mat-label>Enter Text</mat-label>
+      <input matInput [(ngModel)]="inputText" />
+    </mat-form-field>
+    <mat-form-field appearance="fill">
+      <mat-label>LLM Response</mat-label>
+      <textarea matInput readonly [value]="llmTextResponse" class="full-width"></textarea>
+    </mat-form-field>
+    <span class="sentiment-smiley" [textContent]="sentimentSmiley"></span>
+    <button mat-raised-button (click)="sendText()">Send</button>
+  </mat-card-content>
+</mat-card>

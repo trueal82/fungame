@@ -22,7 +22,11 @@ UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploaded_audio")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
 
 # ----- Logging Setup -----
-logging.basicConfig(level=logging.DEBUG, format="%(asctime)s [%(levelname)s] %(message)s")
+logging.basicConfig(
+    level=logging.DEBUG,
+    format="%(asctime)s [%(levelname)s] %(message)s",
+    datefmt="%Y-%m-%d %H:%M:%S"
+)
 logger = logging.getLogger(__name__)
 
 # ----- FastAPI Setup -----
@@ -108,4 +112,9 @@ async def get_actors():
 if __name__ == "__main__":
     logger.info(f"Starting backend server on {HOST}:{PORT}")
     import uvicorn
-    uvicorn.run(fastapi_app, host=HOST, port=PORT)
+    uvicorn.run(
+        "backend:fastapi_app",
+        host=HOST,
+        port=PORT,
+        reload=True  # Enable hot reloading
+    )

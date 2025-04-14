@@ -1,0 +1,97 @@
+.app-container {
+  padding: 20px;
+  font-family: sans-serif;
+  margin-bottom: 20px;
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
+
+.columns {
+  display: flex;
+  gap: 20px;
+  margin-bottom: 20px;
+}
+
+.interaction-column {
+  flex: 2;
+  padding: 20px; /* Increased padding */
+}
+
+.game-events-column {
+  flex: 1;
+  padding: 20px; /* Increased padding */
+
+  .game-event-buttons {
+    display: flex;
+    flex-direction: column;
+    gap: 10px; /* Increased gap */
+
+    button {
+      margin-bottom: 10px; /* Increased margin */
+      font-size: 16px; /* Increased font size */
+      padding: 12px 24px; /* Increased padding */
+    }
+  }
+}
+
+textarea {
+  width: calc(100% - 20px); /* Adjust width to full screen minus margins */
+  height: 300px;
+  padding: 10px;
+  resize: vertical;
+  font-family: monospace;
+  white-space: pre-wrap;
+  overflow-y: scroll;
+  outline: none;
+  margin: 0 10px; /* Add horizontal margin */
+  font-size: 14px; /* Increased font size */
+}
+
+mat-card-content {
+  display: block; /* Override default flex layout */
+}
+
+.actor-image {
+  width: 100px;
+  height: 100px;
+  margin-left: 20px;
+  border: 1px solid #ccc;
+}
+
+.interaction-content {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  padding: 16px; /* Add padding to the interaction content */
+
+  .mat-form-field {
+    width: 100%;
+    margin-bottom: 16px; /* Increase margin */
+  }
+
+  .actor-image {
+    width: 100px;
+    height: 100px;
+    margin-left: 0;
+    margin-bottom: 16px; /* Increase margin */
+    border: 1px solid #ccc;
+    margin-right: 16px; /* Add right margin */
+  }
+
+  button {
+    margin-top: 8px; /* Add top margin */
+  }
+
+  .sentiment-smiley {
+    font-size: 64px;
+    margin-left: 10px;
+    width: 64px; /* Set width */
+    display: inline-block; /* Ensure width is respected */
+    text-align: center; /* Center the smiley */
+  }
+}
+
+mat-card {
+  margin-bottom: 20px; /* Add margin to the cards */
+}

@@ -1,0 +1,4 @@
+textarea {
+  width: 100%; /* Make the textarea take up the full width */
+  box-sizing: border-box; /* Include padding and border in the element's width */
+}

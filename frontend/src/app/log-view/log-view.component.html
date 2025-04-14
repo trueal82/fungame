@@ -1,0 +1,6 @@
+<div class="log-view">
+  <h2>Log</h2>
+  <button mat-raised-button (click)="clearLog()">Clear</button><br />
+  <br />
+  <textarea #logTextArea matInput readonly [value]="logContent" rows="20"></textarea>
+</div>

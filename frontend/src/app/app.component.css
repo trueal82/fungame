@@ -1,0 +1,10 @@
+/* Existing styles */
+
+.interaction-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.full-width {
+  width: 100%; /* Make the textarea take up full width */
+}

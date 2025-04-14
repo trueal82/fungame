@@ -1,0 +1,13 @@
+.interaction-content {
+  display: flex;
+  flex-direction: column;
+}
+
+.full-width {
+  width: 100%; /* Make the textarea take up full width */
+}
+
+.actor-image {
+  max-width: 128px;
+  height: auto; /* Maintain aspect ratio */
+}
