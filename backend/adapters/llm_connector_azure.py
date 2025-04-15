@@ -95,6 +95,12 @@ def system_prompt_builder(actor_name: str) -> str:
     return combined_prompt
 
 
+def trim_memory(memory_deque):
+    """Only keep the last MAX_MESSAGES user/assistant messages, never store system prompt."""
+    while len(memory_deque) > MAX_MESSAGES:
+        memory_deque.popleft()
+
+
 def call(actor: str, context: str, action: str, eventType: str, event_id: str):
     """
     Calls Azure-hosted GPT-4o model and returns a response, using local file-based chat memory.
@@ -117,21 +123,21 @@ def call(actor: str, context: str, action: str, eventType: str, event_id: str):
     memory_key = f"{actor}:{event_id}"
     memory = load_memory()
 
-    # Initialize conversation if first message
-    if memory_key not in memory:
-        memory[memory_key] = deque(maxlen=MAX_MESSAGES)
-        memory[memory_key].append({
-            "role": "system",
-            "content": system_prompt_builder(actor)
-        })
+    # Remove any system prompt from memory (should never be stored)
+    memory[memory_key] = deque([msg for msg in memory.get(memory_key, deque()) if msg.get("role") != "system"], maxlen=MAX_MESSAGES)
 
     # Add user's message
     memory[memory_key].append({
         "role": "user",
         "content": action
     })
+    trim_memory(memory[memory_key])
 
-    messages = list(memory[memory_key])
+    # Always build messages for LLM call: system prompt + memory
+    messages = [
+        {"role": "system", "content": system_prompt_builder(actor)},
+        *list(memory[memory_key])
+    ]
 
     try:
         response = client.chat.completions.create(
@@ -140,22 +146,17 @@ def call(actor: str, context: str, action: str, eventType: str, event_id: str):
             temperature=1.0,
             messages=messages
         )
-
         assistant_reply = response.choices[0].message.content
-
-        # Add assistant's reply
         memory[memory_key].append({
             "role": "assistant",
             "content": assistant_reply
         })
-
+        trim_memory(memory[memory_key])
         save_memory(memory)
-
         llm_response = {
             "llm_text_response": assistant_reply,
             "llm_sentiment": "positive" if eventType == "userInput" else "neutral"
         }
-
         logger.debug(f"LLM Response: {llm_response}")
         return {
             "actor": actor,
@@ -165,9 +166,60 @@ def call(actor: str, context: str, action: str, eventType: str, event_id: str):
             "event_id": event_id,
             "llm_response": llm_response
         }
-
     except Exception as e:
         logger.error(f"Error calling Azure GPT-4: {e}")
+        if hasattr(e, 'status_code') and e.status_code == 400 or '400' in str(e):
+            logger.warning("Received 400 error from Azure LLM, retrying with action='surprise me'")
+            if memory[memory_key] and memory[memory_key][-1]["role"] == "user" and memory[memory_key][-1]["content"] == action:
+                memory[memory_key].pop()
+            # Add the new 'surprise me' user message
+            memory[memory_key].append({
+                "role": "user",
+                "content": "surprise me"
+            })
+            trim_memory(memory[memory_key])
+            # Always build retry messages: system prompt + memory
+            retry_messages = [
+                {"role": "system", "content": system_prompt_builder(actor)},
+                *list(memory[memory_key])
+            ]
+            try:
+                response = client.chat.completions.create(
+                    model="gpt-4o",
+                    max_tokens=4096,
+                    temperature=1.0,
+                    messages=retry_messages
+                )
+                assistant_reply = response.choices[0].message.content
+                memory[memory_key].append({
+                    "role": "assistant",
+                    "content": assistant_reply
+                })
+                trim_memory(memory[memory_key])
+                save_memory(memory)
+                llm_response = {
+                    "llm_text_response": assistant_reply,
+                    "llm_sentiment": "positive" if eventType == "userInput" else "neutral"
+                }
+                logger.debug(f"LLM Response (surprise me): {llm_response}")
+                return {
+                    "actor": actor,
+                    "context": context,
+                    "action": "surprise me",
+                    "eventType": eventType,
+                    "event_id": event_id,
+                    "llm_response": llm_response
+                }
+            except Exception as e2:
+                logger.error(f"Retry with 'surprise me' also failed: {e2}")
+                return {
+                    "actor": actor,
+                    "context": context,
+                    "action": "surprise me",
+                    "eventType": eventType,
+                    "event_id": event_id,
+                    "error": str(e2)
+                }
         return {
             "actor": actor,
             "context": context,
