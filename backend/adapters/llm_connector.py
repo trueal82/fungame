@@ -3,7 +3,7 @@ import logging
 # Configure logging
 logging.basicConfig(
     level=logging.DEBUG,
-    format="%(asctime)s [%(levelname)s] %(message)s",
+    format="%(asctime)s [%(levelname)s] [%(module)s] %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S"
 )
 logger = logging.getLogger(__name__)
@@ -21,12 +21,15 @@ def call(actor: str, context: str, action: str, eventType: str):
     Returns:
         dict: A dictionary containing the input parameters and the LLM response.
     """
-    logger.debug(f"Calling LLM with actor={actor}, context={context}, action={action}, eventType={eventType}")
+    logger.debug(
+        f"Calling LLM with parameters - Actor: {actor}, Context: {context}, "
+        f"Action: {action}, EventType: {eventType}"
+    )
     llm_response = {
         "llm_text_response": f"Processed action '{action}' for actor '{actor}' in context '{context}' with event type '{eventType}'.",
         "llm_sentiment": "positive" if eventType == "userInput" else "neutral"
     }
-    logger.debug(f"LLM response: {llm_response}")
+    logger.debug(f"LLM Response: {llm_response}")
     return {
         "actor": actor,
         "context": context,

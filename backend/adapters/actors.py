@@ -9,7 +9,7 @@ load_dotenv()
 # Configure logging
 logging.basicConfig(
     level=logging.DEBUG,
-    format="%(asctime)s [%(levelname)s] %(message)s",
+    format="%(asctime)s [%(levelname)s] [%(module)s] %(message)s",
     datefmt="%Y-%m-%d %H:%M:%S"
 )
 logger = logging.getLogger(__name__)
@@ -35,6 +35,11 @@ def _load_actors():
 
             if not isinstance(actors_list, list):
                 raise ValueError("Invalid actors.json format: Expected a list.")
+
+            # Ensure system_prompt is a list of strings
+            for actor in actors_list:
+                if isinstance(actor.get("system_prompt"), str):
+                    actor["system_prompt"] = [actor["system_prompt"]]
 
             actors_dict = {actor["name"]: actor for actor in actors_list}
             logger.debug(f"Processed actors dictionary: {actors_dict}")

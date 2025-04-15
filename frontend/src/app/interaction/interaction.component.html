@@ -13,7 +13,7 @@
     <img [src]="selectedActorImageUrl" alt="Actor Image" class="actor-image">
     <mat-form-field appearance="fill">
       <mat-label>Enter Text</mat-label>
-      <input matInput [(ngModel)]="inputText" />
+      <input matInput [(ngModel)]="inputText" (keyup.enter)="sendText()" />
     </mat-form-field>
     <mat-form-field appearance="fill">
       <mat-label>LLM Response</mat-label>

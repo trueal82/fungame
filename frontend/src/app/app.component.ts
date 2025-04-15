@@ -82,8 +82,14 @@ export class AppComponent implements AfterViewInit {
       followingEventId: this.lastEventId || undefined // Convert null to undefined
     }).subscribe(response => {
       const llmResult = response.llm_result;
-      this.llmTextResponse = llmResult.llm_response.llm_text_response;
-      this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+      console.log('API Response:', response); // Debug log for API response
+      if (llmResult && llmResult.llm_response) {
+        this.llmTextResponse = llmResult.llm_response.llm_text_response;
+        console.log('Updated llmTextResponse:', this.llmTextResponse); // Debug log for llmTextResponse
+        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+      } else {
+        this.log('Invalid LLM response received.');
+      }
       this.lastEventId = response.event_id; // Store the event ID for subsequent requests
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
@@ -97,15 +103,24 @@ export class AppComponent implements AfterViewInit {
 
     this.apiService.sendGameEvent(this.selectedActor, eventNumber, this.lastEventId || undefined).subscribe(response => {
       const llmResult = response.llm_result;
-      this.llmTextResponse = llmResult.llm_response.llm_text_response;
-      this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+      console.log('API Response:', response); // Debug log for API response
+      if (llmResult && llmResult.llm_response) {
+        this.llmTextResponse = llmResult.llm_response.llm_text_response;
+        console.log('Updated llmTextResponse:', this.llmTextResponse); // Debug log for llmTextResponse
+        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+      } else {
+        this.log('Invalid LLM response received.');
+      }
       this.lastEventId = response.event_id; // Store the event ID for subsequent requests
       this.log(`Game Event ${eventNumber} sent for actor: "${this.selectedActor}".`);
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
   }
 
-  private mapSentimentToEmoji(sentiment: string): string {
+  private mapSentimentToEmoji(sentiment: string | undefined): string {
+    if (!sentiment) {
+      return '❓'; // Default emoji for undefined or null sentiment
+    }
     switch (sentiment.toLowerCase()) {
       case 'positive':
         return '😊';
