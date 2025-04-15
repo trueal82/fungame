@@ -119,6 +119,7 @@ export class StartPageComponent implements AfterViewInit, OnInit {
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
         this.sentimentSmiley = this.utilityService.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+        this.cdr.detectChanges(); // Force UI update for OnPush
       } else {
         this.log('Invalid LLM response received.');
       }
@@ -139,6 +140,7 @@ export class StartPageComponent implements AfterViewInit, OnInit {
 
   log(message: string) {
     this.logContent = this.utilityService.appendLog(this.logContent, message);
+    this.cdr.detectChanges(); // Force UI update for log changes
     this.scrollToBottom();
   }
 
