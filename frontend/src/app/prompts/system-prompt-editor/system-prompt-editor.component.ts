@@ -81,6 +81,8 @@ export class SystemPromptEditorComponent implements OnInit {
   removePrompt(i: number) {
     this.prompts.removeAt(i);
     this.dataSource.splice(i, 1);
+    this.dataSource = [...this.dataSource]; // trigger table update
+    this.cdr.markForCheck(); // ensure UI updates
   }
 
   confirmNewPrompt(i: number) {
