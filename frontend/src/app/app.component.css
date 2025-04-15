@@ -8,3 +8,47 @@
 .full-width {
   width: 100%; /* Make the textarea take up full width */
 }
+
+/* Adjust layout to display Interaction and Events side by side */
+.columns {
+  display: flex;
+  flex-wrap: wrap;
+}
+
+.columns > app-interaction {
+  flex: 1 1 80%;
+  min-width: 0;
+}
+
+.columns > app-game-events {
+  flex: 1 1 20%;
+  min-width: 200px;
+}
+
+/* General layout styles */
+.app-toolbar {
+  position: sticky;
+  top: 0;
+  z-index: 1000;
+}
+
+.app-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  padding: 20px;
+}
+
+.main-content {
+  display: flex;
+  gap: 20px;
+}
+
+.main-content > app-interaction {
+  flex: 3;
+}
+
+.main-content > app-game-events {
+  flex: 1;
+  min-width: 200px;
+}

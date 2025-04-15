@@ -1,0 +1,25 @@
+/* Ensure buttons are displayed as a vertical list with spacing */
+.button-container {
+  display: flex;
+  flex-direction: column;
+  gap: 20px; /* Add consistent spacing between buttons */
+}
+
+button {
+  display: block;
+  margin-bottom: 20px;
+  width: 100%; /* Ensure buttons take full width in vertical layout */
+}
+
+/* When floating, arrange buttons horizontally with spacing */
+@media (min-width: 600px) {
+  .button-container {
+    flex-direction: row;
+    flex-wrap: wrap;
+  }
+
+  button {
+    display: inline-block;
+    width: auto; /* Allow buttons to shrink in horizontal layout */
+  }
+}

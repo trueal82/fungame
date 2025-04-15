@@ -88,7 +88,7 @@ async def event_endpoint(request: Request):
         return {"status": "error", "message": "Invalid event type"}
 
     # Call the LLM connector
-    llm_result = llm.call(actor=actor, context=context, action=action, eventType=event_type)
+    llm_result = llm.call(actor=actor, context=context, action=action, eventType=event_type, event_id=event_id)
     logger.debug("LLM Result:\n%s", json.dumps(llm_result, indent=4))
 
     return {
