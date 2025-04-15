@@ -20,6 +20,13 @@
       <textarea matInput readonly [value]="llmTextResponse" class="full-width"></textarea>
     </mat-form-field>
     <span class="sentiment-smiley" [textContent]="sentimentSmiley"></span>
+    <div class="event-id-row" style="margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+      <span>Session ID:</span>
+      <span style="font-family: monospace;">{{ eventId || '(blank)' }}</span>
+      <button mat-stroked-button color="warn" type="button" (click)="clearEventId.emit()" [disabled]="!eventId">
+        Clear Session ID
+      </button>
+    </div>
     <button mat-raised-button (click)="sendText()">Send</button>
   </mat-card-content>
 </mat-card>

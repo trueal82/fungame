@@ -21,11 +21,13 @@ export class InteractionComponent {
   @Input() inputText: string = '';
   @Input() llmTextResponse: string = '';
   @Input() sentimentSmiley: string = '';
+  @Input() eventId: string = '';
 
   @Output() refreshActorsEvent = new EventEmitter<void>();
   @Output() actorChangeEvent = new EventEmitter<string>();
   @Output() sendTextEvent = new EventEmitter<{ actor: string; text: string }>();
   @Output() logEvent = new EventEmitter<string>(); // Emit log messages
+  @Output() clearEventId = new EventEmitter<void>();
 
   refreshActors() {
     this.refreshActorsEvent.emit();

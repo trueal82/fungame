@@ -12,9 +12,11 @@
           [inputText]="inputText"
           [llmTextResponse]="llmTextResponse"
           [sentimentSmiley]="sentimentSmiley"
+          [eventId]="lastEventId || ''"
           (refreshActorsEvent)="refreshActors()"
           (actorChangeEvent)="onActorChange($event)"
           (sendTextEvent)="sendText($event)"
+          (clearEventId)="handleClearEventId()"
         ></app-interaction>
         <app-game-events (sendGameEventEvent)="sendGameEvent($event)"></app-game-events>
       </div>

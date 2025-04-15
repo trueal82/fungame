@@ -37,7 +37,7 @@ export class StartPageComponent implements AfterViewInit, OnInit {
   llmTextResponse: string = '';
   sentimentSmiley: string = '';
   logContent: string = '';
-  private lastEventId: string | null = null;
+  public lastEventId: string | null = null;
 
   @ViewChild('logTextArea', { static: false }) logTextArea: any;
 
@@ -87,15 +87,22 @@ export class StartPageComponent implements AfterViewInit, OnInit {
     }
   }
 
+  handleClearEventId() {
+    this.lastEventId = '';
+    this.cdr.detectChanges();
+  }
+
   sendText(payload: { actor: string; text: string }) {
     if (!payload || !payload.actor || !payload.text) {
       this.log('Invalid payload received for sendText.');
       return;
     }
+    // Only include followingEventId if lastEventId is not blank
+    const followingEventId = this.lastEventId ? this.lastEventId : undefined;
     this.log(`Sending text: "${payload.text}" to actor: "${payload.actor}" with context: "User Interaction"`);
     this.apiService.sendText({ 
       ...payload, 
-      followingEventId: this.lastEventId || undefined
+      followingEventId
     }).subscribe(response => {
       const llmResult = response.llm_result;
       if (llmResult && llmResult.llm_response) {
@@ -114,7 +121,9 @@ export class StartPageComponent implements AfterViewInit, OnInit {
       this.log('No actor selected. Please select an actor before triggering a game event.');
       return;
     }
-    this.apiService.sendGameEvent(this.selectedActor, eventNumber, this.lastEventId || undefined).subscribe(response => {
+    // Only include followingEventId if lastEventId is not blank
+    const followingEventId = this.lastEventId ? this.lastEventId : undefined;
+    this.apiService.sendGameEvent(this.selectedActor, eventNumber, followingEventId).subscribe(response => {
       const llmResult = response.llm_result;
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
