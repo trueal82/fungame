@@ -1,6 +1,7 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, ChangeDetectionStrategy, OnInit, ChangeDetectorRef } from '@angular/core';
 import { ActorService } from '../services/actor.service';
 import { ApiService } from '../services/api.service';
+import { UtilityService } from '../services/utility.service';
 import { Actor } from '../models/actor.model';
 import { InteractionComponent } from '../interaction/interaction.component';
 import { GameEventsComponent } from '../game-events/game-events.component';
@@ -26,8 +27,9 @@ import { MatSelectModule } from '@angular/material/select';
     MatSelectModule
   ],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
-export class StartPageComponent implements AfterViewInit {
+export class StartPageComponent implements AfterViewInit, OnInit {
   actors: Actor[] = [];
   selectedActor: string = '';
   selectedActorImageUrl: string = '';
@@ -39,8 +41,21 @@ export class StartPageComponent implements AfterViewInit {
 
   @ViewChild('logTextArea', { static: false }) logTextArea: any;
 
-  constructor(private actorService: ActorService, private apiService: ApiService) {
-    this.refreshActors();
+  constructor(private actorService: ActorService, private apiService: ApiService, private utilityService: UtilityService, private cdr: ChangeDetectorRef) {}
+
+  ngOnInit() {
+    this.actorService.getActors().subscribe(data => {
+      this.actors = data;
+      // Always ensure selectedActor is valid and never unselected
+      if (!this.selectedActor || !this.actors.find(a => a.name === this.selectedActor)) {
+        this.selectedActor = this.actors.length > 0 ? this.actors[0].name : '';
+        this.selectedActorImageUrl = this.actors.length > 0 ? this.actors[0].imageUrl : '';
+      } else {
+        this.selectedActorImageUrl = this.actors.find(actor => actor.name === this.selectedActor)?.imageUrl || '';
+      }
+      this.cdr.detectChanges();
+      this.log('Actors loaded (ngOnInit).');
+    });
   }
 
   ngAfterViewInit() {
@@ -50,10 +65,15 @@ export class StartPageComponent implements AfterViewInit {
   refreshActors() {
     this.actorService.getActors().subscribe(data => {
       this.actors = data;
-      if (data.length > 0 && !this.selectedActor) {
-        this.selectedActor = data[0].name;
+      // Always ensure selectedActor is valid and never unselected
+      if (!this.selectedActor || !this.actors.find(a => a.name === this.selectedActor)) {
+        this.selectedActor = this.actors.length > 0 ? this.actors[0].name : '';
+        this.selectedActorImageUrl = this.actors.length > 0 ? this.actors[0].imageUrl : '';
+      } else {
         this.selectedActorImageUrl = this.actors.find(actor => actor.name === this.selectedActor)?.imageUrl || '';
       }
+      // Force change detection to update child input bindings
+      setTimeout(() => {}, 0);
       this.log('Actors refreshed.');
     });
   }
@@ -80,7 +100,7 @@ export class StartPageComponent implements AfterViewInit {
       const llmResult = response.llm_result;
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
-        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+        this.sentimentSmiley = this.utilityService.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
       } else {
         this.log('Invalid LLM response received.');
       }
@@ -98,7 +118,7 @@ export class StartPageComponent implements AfterViewInit {
       const llmResult = response.llm_result;
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
-        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+        this.sentimentSmiley = this.utilityService.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
       } else {
         this.log('Invalid LLM response received.');
       }
@@ -109,19 +129,8 @@ export class StartPageComponent implements AfterViewInit {
   }
 
   private mapSentimentToEmoji(sentiment: string | undefined): string {
-    if (!sentiment) {
-      return '\u2753';
-    }
-    switch (sentiment.toLowerCase()) {
-      case 'positive':
-        return '\ud83d\ude0a';
-      case 'neutral':
-        return '\ud83d\ude10';
-      case 'negative':
-        return '\ud83d\ude1e';
-      default:
-        return '\u2753';
-    }
+    // Deprecated: Use UtilityService instead
+    return this.utilityService.mapSentimentToEmoji(sentiment);
   }
 
   clearLog() {
@@ -129,8 +138,7 @@ export class StartPageComponent implements AfterViewInit {
   }
 
   log(message: string) {
-    const separator = '****************************************';
-    this.logContent += `${message}\n${separator}\n`;
+    this.logContent = this.utilityService.appendLog(this.logContent, message);
     this.scrollToBottom();
   }
 

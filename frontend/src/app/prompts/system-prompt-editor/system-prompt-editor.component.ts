@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
 import { FormBuilder, FormArray, FormControl, ReactiveFormsModule } from '@angular/forms';
 import { MatButtonModule } from '@angular/material/button';
@@ -30,7 +30,7 @@ export class SystemPromptEditorComponent implements OnInit {
   displayedColumns: string[] = ['prompt', 'actions'];
   dataSource: PromptRow[] = [];
 
-  constructor(private systemPromptService: SystemPromptService, private fb: FormBuilder) {
+  constructor(private systemPromptService: SystemPromptService, private fb: FormBuilder, private cdr: ChangeDetectorRef) {
     this.promptsForm = this.fb.group({
       prompts: this.fb.array([])
     });
@@ -59,10 +59,12 @@ export class SystemPromptEditorComponent implements OnInit {
         });
         
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: (err) => {
         this.error = 'Failed to load prompts.';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -113,10 +115,12 @@ export class SystemPromptEditorComponent implements OnInit {
       next: () => {
         this.success = 'Prompts saved!';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'Failed to save prompts.';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }

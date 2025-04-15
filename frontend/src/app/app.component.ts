@@ -1,4 +1,4 @@
-import { Component, ViewChild, AfterViewInit } from '@angular/core';
+import { Component, ViewChild, AfterViewInit, ChangeDetectionStrategy } from '@angular/core';
 import { RouterModule } from '@angular/router';
 import { MatCardModule } from '@angular/material/card';
 import { MatButtonModule } from '@angular/material/button';
@@ -8,6 +8,7 @@ import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
 import { ActorService } from './services/actor.service';
 import { ApiService } from './services/api.service';
+import { UtilityService } from './services/utility.service';
 import { Actor } from './models/actor.model';
 
 @Component({
@@ -24,6 +25,7 @@ import { Actor } from './models/actor.model';
     MatToolbarModule
   ],
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush
 })
 export class AppComponent implements AfterViewInit {
   actors: Actor[] = [];
@@ -37,7 +39,7 @@ export class AppComponent implements AfterViewInit {
 
   @ViewChild('logTextArea', { static: false }) logTextArea: any;
 
-  constructor(private actorService: ActorService, private apiService: ApiService) {
+  constructor(private actorService: ActorService, private apiService: ApiService, private utilityService: UtilityService) {
     this.refreshActors();
   }
 
@@ -82,7 +84,7 @@ export class AppComponent implements AfterViewInit {
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
         console.log('Updated llmTextResponse:', this.llmTextResponse); // Debug log for llmTextResponse
-        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+        this.sentimentSmiley = this.utilityService.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
       } else {
         this.log('Invalid LLM response received.');
       }
@@ -103,7 +105,7 @@ export class AppComponent implements AfterViewInit {
       if (llmResult && llmResult.llm_response) {
         this.llmTextResponse = llmResult.llm_response.llm_text_response;
         console.log('Updated llmTextResponse:', this.llmTextResponse); // Debug log for llmTextResponse
-        this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
+        this.sentimentSmiley = this.utilityService.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
       } else {
         this.log('Invalid LLM response received.');
       }
@@ -114,19 +116,8 @@ export class AppComponent implements AfterViewInit {
   }
 
   private mapSentimentToEmoji(sentiment: string | undefined): string {
-    if (!sentiment) {
-      return '❓'; // Default emoji for undefined or null sentiment
-    }
-    switch (sentiment.toLowerCase()) {
-      case 'positive':
-        return '😊';
-      case 'neutral':
-        return '😐';
-      case 'negative':
-        return '😞';
-      default:
-        return '❓';
-    }
+    // Deprecated: Use UtilityService instead
+    return this.utilityService.mapSentimentToEmoji(sentiment);
   }
 
   clearLog() {
@@ -134,8 +125,7 @@ export class AppComponent implements AfterViewInit {
   }
 
   log(message: string) {
-    const separator = '****************************************';
-    this.logContent += `${message}\n${separator}\n`;
+    this.logContent = this.utilityService.appendLog(this.logContent, message);
     this.scrollToBottom();
   }
 

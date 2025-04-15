@@ -1,4 +1,4 @@
-import { Component, OnInit } from '@angular/core';
+import { Component, OnInit, ChangeDetectorRef } from '@angular/core';
 import { FormBuilder, FormArray, FormControl, FormGroup, ReactiveFormsModule } from '@angular/forms';
 import { MatTabsModule } from '@angular/material/tabs';
 import { MatButtonModule } from '@angular/material/button';
@@ -21,8 +21,9 @@ export class ActorPromptsComponent implements OnInit {
   loading = false;
   error = '';
   success = '';
+  selectedTabIndex = 0;
 
-  constructor(private actorPromptService: ActorPromptService, private fb: FormBuilder) {}
+  constructor(private actorPromptService: ActorPromptService, private fb: FormBuilder, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
     this.fetchActors();
@@ -37,10 +38,12 @@ export class ActorPromptsComponent implements OnInit {
           system_prompt: this.fb.array(actor.system_prompt.map((p: string) => new FormControl(p)))
         }));
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'Failed to load actors.';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }
@@ -50,11 +53,19 @@ export class ActorPromptsComponent implements OnInit {
   }
 
   addPrompt(idx: number) {
-    this.getSystemPromptArray(idx).push(new FormControl(''));
+    const arr = this.getSystemPromptArray(idx);
+    arr.push(new FormControl(''));
+    // Force table update by resetting the array reference
+    (arr as any).controls = [...arr.controls];
+    this.cdr.markForCheck();
   }
 
   removePrompt(idx: number, promptIdx: number) {
-    this.getSystemPromptArray(idx).removeAt(promptIdx);
+    const arr = this.getSystemPromptArray(idx);
+    arr.removeAt(promptIdx);
+    // Force table update by resetting the array reference
+    (arr as any).controls = [...arr.controls];
+    this.cdr.markForCheck();
   }
 
   saveActorPrompts() {
@@ -70,10 +81,12 @@ export class ActorPromptsComponent implements OnInit {
       next: () => {
         this.success = 'Actor prompts saved!';
         this.loading = false;
+        this.cdr.markForCheck();
       },
       error: () => {
         this.error = 'Failed to save actor prompts.';
         this.loading = false;
+        this.cdr.markForCheck();
       }
     });
   }

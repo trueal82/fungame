@@ -1,6 +1,8 @@
 <div class="actor-prompts-container">
   <h1>Actor Prompts</h1>
-  <mat-tab-group *ngIf="actors.length">
+  <mat-tab-group *ngIf="actors.length"
+    [selectedIndex]="selectedTabIndex"
+    (selectedIndexChange)="selectedTabIndex = $event">
     <mat-tab *ngFor="let actor of actors; let i = index" [label]="actor.name">
       <form [formGroup]="actorForms[i]">
         <div formArrayName="system_prompt">
@@ -24,13 +26,13 @@
             <tr mat-header-row *matHeaderRowDef="['prompt', 'actions']"></tr>
             <tr mat-row *matRowDef="let row; columns: ['prompt', 'actions'];"></tr>
           </table>
-          <button mat-stroked-button type="button" (click)="addPrompt(i)" color="primary">
-            <mat-icon>add</mat-icon> Add Prompt
-          </button>
         </div>
       </form>
     </mat-tab>
   </mat-tab-group>
+  <button mat-stroked-button type="button" (click)="addPrompt(selectedTabIndex)" color="primary">
+    <mat-icon>add</mat-icon> Add Prompt
+  </button>
   <button mat-raised-button color="primary" type="button" (click)="saveActorPrompts()" [disabled]="loading">
     <mat-icon>save</mat-icon> Save All Changes
   </button>
