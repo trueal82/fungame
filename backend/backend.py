@@ -59,14 +59,17 @@ async def event_endpoint(request: Request):
     logger.info("Received event request")
     payload = await request.json()
     logger.debug(f"Request payload: {payload}")
+
     event_type = payload.get("type")
     data = payload.get("data", {})
-    actor = data.get("actor", "Unknown")  # Default to "Unknown" if not provided
-    context = data.get("context", "Unknown")  # Default to "Unknown" if not provided
-    action = data.get("action", "Unknown")  # Default to "Unknown" if not provided
+    following_event_id = payload.get("following_event_id")  # New field
+    actor = data.get("actor", "Unknown")
+    context = data.get("context", "Unknown")
+    action = data.get("action", "Unknown")
     event_id = str(uuid.uuid4())
+
     logger.info(f"Generated event ID: {event_id}")
-    logger.debug(f"Actor: {actor}, Context: {context}, Action: {action}, EventType: {event_type}")
+    logger.debug(f"Actor: {actor}, Context: {context}, Action: {action}, EventType: {event_type}, Following Event ID: {following_event_id}")
 
     if event_type not in [EventType.USER_INPUT, EventType.GAME_EVENT]:
         logger.error(f"Invalid event type: {event_type}")

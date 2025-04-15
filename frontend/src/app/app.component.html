@@ -17,7 +17,6 @@
       ></app-interaction>
       <app-game-events (sendGameEventEvent)="sendGameEvent($event)"></app-game-events>
     </div>
-    <button mat-raised-button (click)="sendText({ actor: selectedActor, text: inputText })">Send</button>
     <app-log-view [logContent]="logContent" (clearLogEvent)="clearLog()"></app-log-view>
   </mat-card-content>
 </mat-card>

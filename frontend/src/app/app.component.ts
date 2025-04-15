@@ -1,31 +1,48 @@
 import { Component, ViewChild, AfterViewInit } from '@angular/core';
 import { RouterModule } from '@angular/router';
+import { MatCardModule } from '@angular/material/card';
+import { MatButtonModule } from '@angular/material/button';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatSelectModule } from '@angular/material/select';
 import { LogViewComponent } from './log-view/log-view.component';
 import { InteractionComponent } from './interaction/interaction.component';
 import { GameEventsComponent } from './game-events/game-events.component';
-import { MatCardModule } from '@angular/material/card';
+import { ActorService } from './services/actor.service';
 import { ApiService } from './services/api.service';
+import { Actor } from './models/actor.model';
 
 @Component({
   selector: 'app-root',
   templateUrl: './app.component.html',
   styleUrls: ['./app.component.css'],
-  imports: [RouterModule, LogViewComponent, InteractionComponent, GameEventsComponent, MatCardModule],
+  imports: [
+    RouterModule,
+    MatCardModule,
+    MatButtonModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatSelectModule,
+    LogViewComponent,
+    InteractionComponent,
+    GameEventsComponent
+  ],
   standalone: true,
 })
 export class AppComponent implements AfterViewInit {
-  actors: any[] = [];
+  actors: Actor[] = [];
   selectedActor: string = '';
   selectedActorImageUrl: string = '';
   inputText: string = '';
   llmTextResponse: string = '';
   sentimentSmiley: string = '';
   logContent: string = '';
+  private lastEventId: string | null = null; // Store the last event ID
 
   @ViewChild('logTextArea', { static: false }) logTextArea: any;
 
-  constructor(private apiService: ApiService) {
-    this.refreshActors(); // Load actors only on initialization
+  constructor(private actorService: ActorService, private apiService: ApiService) {
+    this.refreshActors();
   }
 
   ngAfterViewInit() {
@@ -33,10 +50,10 @@ export class AppComponent implements AfterViewInit {
   }
 
   refreshActors() {
-    this.apiService.getActors().subscribe(data => {
+    this.actorService.getActors().subscribe(data => {
       this.actors = data;
       if (data.length > 0 && !this.selectedActor) {
-        this.selectedActor = data[0].name; // Only set the selected actor if none is already selected
+        this.selectedActor = data[0].name;
         this.selectedActorImageUrl = this.actors.find(actor => actor.name === this.selectedActor)?.imageUrl || '';
       }
       this.log('Actors refreshed.');
@@ -47,7 +64,7 @@ export class AppComponent implements AfterViewInit {
     const selectedActor = this.actors.find(actor => actor.name === actorName);
     if (selectedActor) {
       this.selectedActor = selectedActor.name;
-      this.selectedActorImageUrl = selectedActor.imageUrl; // Use imageUrl directly
+      this.selectedActorImageUrl = selectedActor.imageUrl;
       this.log(`Selected actor: ${this.selectedActor}`);
     }
   }
@@ -58,32 +75,18 @@ export class AppComponent implements AfterViewInit {
       return;
     }
 
-    // Log the request
     this.log(`Sending text: "${payload.text}" to actor: "${payload.actor}" with context: "User Interaction"`);
 
-    this.apiService.sendText(payload).subscribe(response => {
+    this.apiService.sendText({ 
+      ...payload, 
+      followingEventId: this.lastEventId || undefined // Convert null to undefined
+    }).subscribe(response => {
       const llmResult = response.llm_result;
-
-      // Map the backend response to frontend properties
       this.llmTextResponse = llmResult.llm_response.llm_text_response;
       this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
-
-      // Log the response
+      this.lastEventId = response.event_id; // Store the event ID for subsequent requests
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
-  }
-
-  private mapSentimentToEmoji(sentiment: string): string {
-    switch (sentiment.toLowerCase()) {
-      case 'positive':
-        return '😊'; // Happy face for positive sentiment
-      case 'neutral':
-        return '😐'; // Neutral face for neutral sentiment
-      case 'negative':
-        return '😞'; // Sad face for negative sentiment
-      default:
-        return '❓'; // Question mark for unknown sentiment
-    }
   }
 
   sendGameEvent(eventNumber: number) {
@@ -92,17 +95,27 @@ export class AppComponent implements AfterViewInit {
       return;
     }
 
-    this.apiService.sendGameEvent(this.selectedActor, eventNumber).subscribe(response => {
+    this.apiService.sendGameEvent(this.selectedActor, eventNumber, this.lastEventId || undefined).subscribe(response => {
       const llmResult = response.llm_result;
-
-      // Map the backend response to frontend properties
       this.llmTextResponse = llmResult.llm_response.llm_text_response;
       this.sentimentSmiley = this.mapSentimentToEmoji(llmResult.llm_response.llm_sentiment);
-
-      // Log the interaction
+      this.lastEventId = response.event_id; // Store the event ID for subsequent requests
       this.log(`Game Event ${eventNumber} sent for actor: "${this.selectedActor}".`);
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
+  }
+
+  private mapSentimentToEmoji(sentiment: string): string {
+    switch (sentiment.toLowerCase()) {
+      case 'positive':
+        return '😊';
+      case 'neutral':
+        return '😐';
+      case 'negative':
+        return '😞';
+      default:
+        return '❓';
+    }
   }
 
   clearLog() {
