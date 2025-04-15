@@ -1,28 +1,10 @@
-<mat-toolbar color="primary" class="app-toolbar">
-  <span>Fun Game Event Responder</span>
+<mat-toolbar color="primary">
+  <span>Event Responder</span>
+  <span class="spacer"></span>
+  <nav>
+    <a mat-button routerLink="/">Start Page</a>
+    <a mat-button routerLink="/system-prompt">System Prompt</a>
+    <a mat-button routerLink="/actor-prompts">Actor Prompts</a>
+  </nav>
 </mat-toolbar>
-<div class="app-container">
-  <mat-card>
-    <mat-card-header>
-      <mat-card-title>Fun Game API Demo</mat-card-title>
-    </mat-card-header>
-    <mat-card-content>
-      <div class="main-content">
-        <app-interaction
-          [actors]="actors"
-          [selectedActor]="selectedActor"
-          [selectedActorImageUrl]="selectedActorImageUrl"
-          [inputText]="inputText"
-          [llmTextResponse]="llmTextResponse"
-          [sentimentSmiley]="sentimentSmiley"
-          (refreshActorsEvent)="refreshActors()"
-          (actorChangeEvent)="onActorChange($event)"
-          (sendTextEvent)="sendText($event)"
-        ></app-interaction>
-        <app-game-events (sendGameEventEvent)="sendGameEvent($event)"></app-game-events>
-      </div>
-      <app-log-view [logContent]="logContent" (clearLogEvent)="clearLog()"></app-log-view>
-    </mat-card-content>
-  </mat-card>
-</div>
 <router-outlet></router-outlet>

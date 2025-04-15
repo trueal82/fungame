@@ -1,0 +1,40 @@
+<div class="actor-prompts-container">
+  <h1>Actor Prompts</h1>
+  <mat-tab-group *ngIf="actors.length">
+    <mat-tab *ngFor="let actor of actors; let i = index" [label]="actor.name">
+      <form [formGroup]="actorForms[i]">
+        <div formArrayName="system_prompt">
+          <table mat-table [dataSource]="getSystemPromptArray(i).controls" class="prompt-table">
+            <ng-container matColumnDef="prompt">
+              <th mat-header-cell *matHeaderCellDef>Prompt</th>
+              <td mat-cell *matCellDef="let row; let j = index">
+                <mat-form-field appearance="outline" class="prompt-field">
+                  <input matInput formControlName="{{j}}" placeholder="Prompt text">
+                </mat-form-field>
+              </td>
+            </ng-container>
+            <ng-container matColumnDef="actions">
+              <th mat-header-cell *matHeaderCellDef>Actions</th>
+              <td mat-cell *matCellDef="let row; let j = index">
+                <button mat-icon-button color="warn" type="button" (click)="removePrompt(i, j)">
+                  <mat-icon>delete</mat-icon>
+                </button>
+              </td>
+            </ng-container>
+            <tr mat-header-row *matHeaderRowDef="['prompt', 'actions']"></tr>
+            <tr mat-row *matRowDef="let row; columns: ['prompt', 'actions'];"></tr>
+          </table>
+          <button mat-stroked-button type="button" (click)="addPrompt(i)" color="primary">
+            <mat-icon>add</mat-icon> Add Prompt
+          </button>
+        </div>
+      </form>
+    </mat-tab>
+  </mat-tab-group>
+  <button mat-raised-button color="primary" type="button" (click)="saveActorPrompts()" [disabled]="loading">
+    <mat-icon>save</mat-icon> Save All Changes
+  </button>
+  <div *ngIf="loading">Loading...</div>
+  <div *ngIf="error" class="error">{{ error }}</div>
+  <div *ngIf="success" class="success">{{ success }}</div>
+</div>

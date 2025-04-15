@@ -1,4 +1,4 @@
-from fastapi import FastAPI, Request, UploadFile
+from fastapi import FastAPI, Request, UploadFile, HTTPException
 from fastapi.responses import StreamingResponse
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
@@ -21,6 +21,12 @@ PORT = int(os.getenv("PORT", "9999"))
 # Directory to store uploaded audio files
 UPLOAD_DIR = os.getenv("UPLOAD_DIR", "./uploaded_audio")
 os.makedirs(UPLOAD_DIR, exist_ok=True)
+
+# Path to additional prompts file
+ADDITIONAL_PROMPTS_FILE = os.getenv("ADDITIONAL_PROMPTS_FILE")
+
+# Path to actors file
+ACTORS_FILE = os.getenv("ACTORS_FILE", "./adapters/actors.json")
 
 # ----- Logging Setup -----
 logging.basicConfig(
@@ -123,6 +129,64 @@ async def get_actors():
     actor_data = actors.list_all_actors()  # Fetch actor names and image URLs from the actors module
     logger.debug("Available actors: %s", actor_data)
     return {"actors": actor_data}
+
+# ----- System Prompt Endpoints -----
+@fastapi_app.get("/system_prompt")
+async def get_system_prompt():
+    if not ADDITIONAL_PROMPTS_FILE or not os.path.exists(ADDITIONAL_PROMPTS_FILE):
+        raise HTTPException(status_code=404, detail="Additional prompts file not found.")
+    try:
+        with open(ADDITIONAL_PROMPTS_FILE, "r", encoding="utf-8") as f:
+            prompts = json.load(f)
+        return {"prompts": prompts}
+    except Exception as e:
+        logger.error(f"Failed to read additional prompts: {e}")
+        raise HTTPException(status_code=500, detail="Failed to read additional prompts.")
+
+@fastapi_app.post("/system_prompt")
+async def set_system_prompt(request: Request):
+    if not ADDITIONAL_PROMPTS_FILE:
+        raise HTTPException(status_code=500, detail="Additional prompts file path not set.")
+    try:
+        data = await request.json()
+        prompts = data.get("prompts")
+        if not isinstance(prompts, list):
+            raise HTTPException(status_code=400, detail="Prompts must be a list.")
+        with open(ADDITIONAL_PROMPTS_FILE, "w", encoding="utf-8") as f:
+            json.dump(prompts, f, indent=2)
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Failed to write additional prompts: {e}")
+        raise HTTPException(status_code=500, detail="Failed to write additional prompts.")
+
+# ----- Actor Prompt Endpoints -----
+@fastapi_app.get("/actor_prompt")
+async def get_actor_prompt():
+    if not ACTORS_FILE or not os.path.exists(ACTORS_FILE):
+        raise HTTPException(status_code=404, detail="Actors file not found.")
+    try:
+        with open(ACTORS_FILE, "r", encoding="utf-8") as f:
+            actors_data = json.load(f)
+        return {"actors": actors_data}
+    except Exception as e:
+        logger.error(f"Failed to read actors file: {e}")
+        raise HTTPException(status_code=500, detail="Failed to read actors file.")
+
+@fastapi_app.post("/actor_prompt")
+async def set_actor_prompt(request: Request):
+    if not ACTORS_FILE:
+        raise HTTPException(status_code=500, detail="Actors file path not set.")
+    try:
+        data = await request.json()
+        actors_data = data.get("actors")
+        if not isinstance(actors_data, list):
+            raise HTTPException(status_code=400, detail="Actors data must be a list.")
+        with open(ACTORS_FILE, "w", encoding="utf-8") as f:
+            json.dump(actors_data, f, indent=2)
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Failed to write actors file: {e}")
+        raise HTTPException(status_code=500, detail="Failed to write actors file.")
 
 if __name__ == "__main__":
     logger.info("Starting backend server on %s:%d", HOST, PORT)

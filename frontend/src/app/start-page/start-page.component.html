@@ -1,0 +1,24 @@
+<div class="app-container">
+  <mat-card>
+    <mat-card-header>
+      <mat-card-title>Fun Game API Demo</mat-card-title>
+    </mat-card-header>
+    <mat-card-content>
+      <div class="main-content">
+        <app-interaction
+          [actors]="actors"
+          [selectedActor]="selectedActor"
+          [selectedActorImageUrl]="selectedActorImageUrl"
+          [inputText]="inputText"
+          [llmTextResponse]="llmTextResponse"
+          [sentimentSmiley]="sentimentSmiley"
+          (refreshActorsEvent)="refreshActors()"
+          (actorChangeEvent)="onActorChange($event)"
+          (sendTextEvent)="sendText($event)"
+        ></app-interaction>
+        <app-game-events (sendGameEventEvent)="sendGameEvent($event)"></app-game-events>
+      </div>
+      <app-log-view [logContent]="logContent" (clearLogEvent)="clearLog()"></app-log-view>
+    </mat-card-content>
+  </mat-card>
+</div>

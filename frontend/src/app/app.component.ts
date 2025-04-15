@@ -6,9 +6,6 @@ import { MatFormFieldModule } from '@angular/material/form-field';
 import { MatInputModule } from '@angular/material/input';
 import { MatSelectModule } from '@angular/material/select';
 import { MatToolbarModule } from '@angular/material/toolbar';
-import { LogViewComponent } from './log-view/log-view.component';
-import { InteractionComponent } from './interaction/interaction.component';
-import { GameEventsComponent } from './game-events/game-events.component';
 import { ActorService } from './services/actor.service';
 import { ApiService } from './services/api.service';
 import { Actor } from './models/actor.model';
@@ -24,10 +21,7 @@ import { Actor } from './models/actor.model';
     MatFormFieldModule,
     MatInputModule,
     MatSelectModule,
-    MatToolbarModule,
-    LogViewComponent,
-    InteractionComponent,
-    GameEventsComponent
+    MatToolbarModule
   ],
   standalone: true,
 })

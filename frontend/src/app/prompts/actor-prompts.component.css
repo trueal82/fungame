@@ -1,0 +1,17 @@
+.actor-prompts-container {
+  padding: 20px;
+  text-align: center;
+}
+
+.actor-prompts-container h1 {
+  color: #3f51b5;
+}
+
+.prompt-field {
+  width: 90%;
+  margin: 0;
+}
+
+.mat-column-prompt {
+  width: 90%;
+}
