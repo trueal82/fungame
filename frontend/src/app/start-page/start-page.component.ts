@@ -44,6 +44,15 @@ export class StartPageComponent implements AfterViewInit, OnInit {
   constructor(private actorService: ActorService, private apiService: ApiService, private utilityService: UtilityService, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
+    // Restore selectedActor and lastEventId from localStorage if available
+    const storedActor = localStorage.getItem('selectedActor');
+    const storedEventId = localStorage.getItem('eventId');
+    if (storedActor) {
+      this.selectedActor = storedActor;
+    }
+    if (storedEventId) {
+      this.lastEventId = storedEventId;
+    }
     this.actorService.getActors().subscribe(data => {
       this.actors = data;
       // Always ensure selectedActor is valid and never unselected
@@ -83,12 +92,14 @@ export class StartPageComponent implements AfterViewInit, OnInit {
     if (selectedActor) {
       this.selectedActor = selectedActor.name;
       this.selectedActorImageUrl = selectedActor.imageUrl;
+      localStorage.setItem('selectedActor', this.selectedActor);
       this.log(`Selected actor: ${this.selectedActor}`);
     }
   }
 
   handleClearEventId() {
     this.lastEventId = '';
+    localStorage.removeItem('eventId');
     this.cdr.detectChanges();
   }
 
@@ -112,6 +123,7 @@ export class StartPageComponent implements AfterViewInit, OnInit {
         this.log('Invalid LLM response received.');
       }
       this.lastEventId = response.event_id;
+      localStorage.setItem('eventId', this.lastEventId || '');
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
   }
@@ -133,6 +145,7 @@ export class StartPageComponent implements AfterViewInit, OnInit {
         this.log('Invalid LLM response received.');
       }
       this.lastEventId = response.event_id;
+      localStorage.setItem('eventId', this.lastEventId || '');
       this.log(`Game Event ${eventNumber} sent for actor: "${this.selectedActor}".`);
       this.log(`Received response: LLM Text Response: "${this.llmTextResponse}", Sentiment: "${this.sentimentSmiley}"`);
     });
