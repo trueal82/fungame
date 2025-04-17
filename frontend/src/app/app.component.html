@@ -2,9 +2,9 @@
   <span>Event Responder</span>
   <span class="spacer"></span>
   <nav>
-    <a mat-button routerLink="/">Start Page</a>
-    <a mat-button routerLink="/system-prompt">System Prompt</a>
-    <a mat-button routerLink="/actor-prompts">Actor Prompts</a>
+    <a mat-button routerLink="/" routerLinkActive="active-link" [routerLinkActiveOptions]="{exact: true}">Start Page</a>
+    <a mat-button routerLink="/system-prompt" routerLinkActive="active-link">System Prompt</a>
+    <a mat-button routerLink="/actor-prompts" routerLinkActive="active-link">Actor Prompts</a>
   </nav>
 </mat-toolbar>
 <router-outlet></router-outlet>
