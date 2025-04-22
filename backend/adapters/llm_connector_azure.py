@@ -2,7 +2,7 @@ import logging
 import os
 import json
 from collections import deque
-from openai import AzureOpenAI
+from openai import AzureOpenAI, DefaultHttpxClient
 from dotenv import load_dotenv
 from adapters.prompts_fs import system_prompt_builder
 from adapters.memory_fs import (
@@ -35,6 +35,9 @@ client = AzureOpenAI(
     api_version=AZURE_OPENAI_API_VERSION,
     azure_endpoint=AZURE_OPENAI_ENDPOINT,
     api_key=AZURE_OPENAI_API_KEY,
+    http_client=DefaultHttpxClient(
+        verify=False
+    ),
 )
 
 def build_messages(actor, memory):
