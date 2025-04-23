@@ -75,9 +75,9 @@ export class AppComponent implements AfterViewInit {
 
     this.log(`Sending text: "${payload.text}" to actor: "${payload.actor}" with context: "User Interaction"`);
 
-    this.apiService.sendText({ 
-      ...payload, 
-      followingEventId: this.lastEventId || undefined // Convert null to undefined
+    this.apiService.sendText({
+      ...payload,
+      eventId: this.lastEventId || undefined // Convert null to undefined
     }).subscribe(response => {
       const llmResult = response.llm_result;
       console.log('API Response:', response); // Debug log for API response

@@ -26,25 +26,36 @@ export class ActorPromptsComponent implements OnInit {
   constructor(private actorPromptService: ActorPromptService, private fb: FormBuilder, private cdr: ChangeDetectorRef) {}
 
   ngOnInit() {
-    this.fetchActors();
+    // TEST: Hardcoded actor to verify template rendering
+    this.actors = [{name: 'Test', system_prompt: ['A']}];
+    this.actorForms = [this.fb.group({
+      name: ['Test'],
+      image_url: [''],
+      description: [''],
+      system_prompt: this.fb.array(['A'].map((p: string) => this.fb.control(p)))
+    })];
+    // Comment out fetchActors for this test
+    // this.fetchActors();
   }
 
   fetchActors() {
     this.loading = true;
-    this.actorPromptService.getActorPrompts().subscribe({
-      next: (actors) => {
-        this.actors = actors;
-        this.actorForms = actors.map(actor => this.fb.group({
-          system_prompt: this.fb.array(actor.system_prompt.map((p: string) => new FormControl(p)))
-        }));
-        this.loading = false;
-        this.cdr.markForCheck();
-      },
-      error: () => {
-        this.error = 'Failed to load actors.';
-        this.loading = false;
-        this.cdr.markForCheck();
-      }
+    this.actorPromptService.getActorPrompts().subscribe(actors => {
+      const safeActors = Array.isArray(actors) ? actors : [];
+      this.actors = safeActors;
+      console.log('Fetched actors:', this.actors); // Debug log
+      this.actorForms = safeActors.map(actor => this.fb.group({
+        name: [actor.name],
+        image_url: [actor.image_url],
+        description: [actor.description],
+        system_prompt: this.fb.array((actor.system_prompt || []).map((p: string) => this.fb.control(p)))
+      }));
+      this.loading = false;
+      this.cdr.markForCheck();
+    }, error => {
+      this.loading = false;
+      this.error = 'Failed to load actor prompts.';
+      this.cdr.markForCheck();
     });
   }
 
@@ -73,7 +84,7 @@ export class ActorPromptsComponent implements OnInit {
     this.error = '';
     this.success = '';
     // Update the actors array with the edited prompts
-    const updatedActors = this.actors.map((actor, idx) => ({
+    const updatedActors = (Array.isArray(this.actors) ? this.actors : []).map((actor, idx) => ({
       ...actor,
       system_prompt: this.getSystemPromptArray(idx).value
     }));

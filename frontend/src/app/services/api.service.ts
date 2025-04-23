@@ -12,7 +12,7 @@ export class ApiService {
 
   constructor(private http: HttpClient) {}
 
-  sendText(payload: { actor: string; text: string; followingEventId?: string }): Observable<any> {
+  sendText(payload: { actor: string; text: string; eventId?: string }): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/event`, {
       type: "userInput",
       data: {
@@ -20,11 +20,11 @@ export class ApiService {
         context: "User Interaction",
         action: payload.text
       },
-      following_event_id: payload.followingEventId // Include following_event_id if provided
+      event_id: payload.eventId // Use event_id instead of following_event_id
     });
   }
 
-  sendGameEvent(actor: string, eventNumber: number, followingEventId?: string): Observable<any> {
+  sendGameEvent(actor: string, eventNumber: number, eventId?: string): Observable<any> {
     return this.http.post<any>(`${this.baseUrl}/event`, {
       type: "gameEvent",
       data: {
@@ -32,7 +32,7 @@ export class ApiService {
         context: "Game Event Triggered",
         action: `Game Event ${eventNumber}`
       },
-      following_event_id: followingEventId // Include following_event_id if provided
+      event_id: eventId // Use event_id instead of following_event_id
     });
   }
 }
@@ -61,8 +61,16 @@ export class ActorPromptService {
   constructor(private http: HttpClient) {}
 
   getActorPrompts(): Observable<any[]> {
-    return this.http.get<{ actors: any[] }>(`${this.baseUrl}/actor_prompt`).pipe(
-      map(res => res.actors)
+    return this.http.get<any[]>(`${this.baseUrl}/actor_prompt`).pipe(
+      map(res => {
+        if (Array.isArray(res)) {
+          return res;
+        }
+        if (res && typeof res === 'object' && Array.isArray(res.actors)) {
+          return res.actors;
+        }
+        return [];
+      })
     );
   }
 

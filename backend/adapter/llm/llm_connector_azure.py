@@ -1,11 +1,9 @@
 import logging
 import os
-import json
-from collections import deque
 from openai import AzureOpenAI, DefaultHttpxClient
 from dotenv import load_dotenv
-from adapters.prompts_fs import system_prompt_builder
-from adapters.memory_fs import (
+from adapter.system_prompt.system_prompt_fs import system_prompt_builder
+from adapter.memory.memory_fs import (
     get_memory_for_key,
     append_user_message_for_key,
     append_assistant_message_for_key,

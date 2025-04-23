@@ -15,7 +15,7 @@ logging.basicConfig(
 logger = logging.getLogger(__name__)
 
 # Path to the actors file
-ACTORS_FILE = os.getenv("ACTORS_FILE", "./adapters/actors.json")
+ACTORS_FILE = os.getenv("ACTORS_FILE", "./adapter/actors/actors.json")
 logger.debug(f"Using ACTORS_FILE path: {ACTORS_FILE}")
 
 def _load_actors():
@@ -48,6 +48,7 @@ def _load_actors():
         logger.error(f"Failed to load actors: {e}")
         return {}
 
+# This is a method for limited details, need to rename later
 def list_all_actors():
     """
     List all actors with their names and image URLs.
@@ -80,3 +81,26 @@ def actor_details(name):
     actor = actors.get(name)
     logger.debug(f"Actor details: {actor}")
     return actor
+
+def get_all_actors():
+    try:
+        with open(ACTORS_FILE, "r", encoding="utf-8") as f:
+            actors_data = json.load(f)
+        print(type(actors_data))
+        return actors_data
+    except Exception as e:
+        logger.error(f"Failed to read actors file: {e}")
+        raise e
+
+async def post_actors(request):
+    try:
+        data = await request.json()
+        actors_data = data.get("actors")
+        if not isinstance(actors_data, list):
+            raise ValueError("Actors data must be a list.")
+        with open(ACTORS_FILE, "w", encoding="utf-8") as f:
+            json.dump(actors_data, f, indent=2)
+        return {"status": "success"}
+    except Exception as e:
+        logger.error(f"Failed to write actors file: {e}")
+        raise e

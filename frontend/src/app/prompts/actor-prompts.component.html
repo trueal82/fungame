@@ -1,6 +1,10 @@
 <div class="actor-prompts-container">
   <h1>Actor Prompts</h1>
-  <mat-tab-group *ngIf="actors.length"
+  <div *ngIf="!actors || !actors.length">
+    <div>No actors found. Check the console for debug output.</div>
+    <pre>{{ actors | json }}</pre>
+  </div>
+  <mat-tab-group *ngIf="actors && actors.length"
     [selectedIndex]="selectedTabIndex"
     (selectedIndexChange)="selectedTabIndex = $event">
     <mat-tab *ngFor="let actor of actors; let i = index" [label]="actor.name">
@@ -11,7 +15,7 @@
               <th mat-header-cell *matHeaderCellDef>Prompt</th>
               <td mat-cell *matCellDef="let row; let j = index">
                 <mat-form-field appearance="outline" class="prompt-field">
-                  <input matInput formControlName="{{j}}" placeholder="Prompt text">
+                  <input matInput [formControlName]="j" placeholder="Prompt text">
                 </mat-form-field>
               </td>
             </ng-container>

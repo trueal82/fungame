@@ -14,12 +14,18 @@ export class ActorService {
   constructor(private http: HttpClient) {}
 
   getActors(): Observable<Actor[]> {
-    return this.http.get<{ actors: { name: string; image_url: string }[] }>(`${this.baseUrl}/actor`)
+    return this.http.get<{ actors: { name: string; image_url: string }[] } | { name: string; image_url: string }[]>(`${this.baseUrl}/actor`)
       .pipe(
-        map(response => response.actors.map(actor => ({
-          name: actor.name,
-          imageUrl: actor.image_url
-        })))
+        map(response => {
+          // Normalize: handle both { actors: [...] } and [...]
+          const actorsArray = Array.isArray(response)
+            ? response
+            : (Array.isArray(response.actors) ? response.actors : []);
+          return actorsArray.map(actor => ({
+            ...actor,
+            imageUrl: actor.image_url // Optionally map snake_case to camelCase
+          }));
+        })
       );
   }
 }
